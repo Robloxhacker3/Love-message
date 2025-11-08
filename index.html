@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Secret Love Letter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fff7fb;
+      --accent:#ff6fa3;
+      --card:#fff;
+      --shadow: 0 10px 30px rgba(0,0,0,0.09);
+      --petal-color:#ffd3e6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Quicksand,system-ui,Arial;background:linear-gradient(180deg,#fff7fb 0%, #fff1f6 60%);color:#3b2a33;overflow-x:hidden}
+
+    /* STARTUP SCREEN */
+    .startup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:540px;background:var(--card);border-radius:18px;padding:24px;box-shadow:var(--shadow);text-align:center;position:relative}
+    .gif-wrap{border-radius:14px;overflow:hidden;margin-bottom:18px}
+    h1{font-family:Pacifico, Playfair Display, Quicksand, sans-serif;margin:6px 0 6px;font-size:30px;color:var(--accent)}
+    .prompt{font-size:15px;margin-bottom:12px}
+
+    .pw-row{display:flex;gap:8px;align-items:center;justify-content:center}
+    .pw-row input{flex:1;padding:12px 14px;border-radius:12px;border:2px solid #ffe8f1;background:#fff;outline:none;font-size:15px}
+    .pw-row button{padding:10px 14px;border-radius:12px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .hint{font-size:12px;color:#b04e78;margin-top:10px}
+
+    /* MAIN SCENE */
+    .scene{display:none;min-height:100vh;align-items:center;justify-content:center;padding:36px}
+    .garden{width:100%;max-width:880px;margin:0 auto;background:linear-gradient(180deg,#fff,#fff6fb);border-radius:18px;padding:30px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .clouds{position:absolute;left:-10%;top:-8%;opacity:0.12;transform:rotate(-6deg);font-size:120px}
+
+    /* falling petals */
+    .petal{position:fixed;top:-10vh;left:50%;width:18px;height:18px;border-radius:6px;background:var(--petal-color);opacity:0.95;transform:rotate(0deg);pointer-events:none;z-index:60}
+
+    .envelope-area{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:40px 20px}
+
+    /* Envelope */
+    .envelope{width:240px;height:150px;position:relative;cursor:pointer;transition:transform .3s ease;perspective:900px}
+    .envelope-wrapper{position:relative;width:100%;height:100%}
+    .envelope .body{position:absolute;inset:0;background:linear-gradient(180deg,#fff7f9,#fff);border-radius:8px;border:2px solid #ffd3e6;box-shadow:0 14px 30px rgba(107,6,36,0.08);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .envelope .flap{position:absolute;top:-6px;left:0;right:0;height:96px;background:linear-gradient(180deg,#ffb6d0,#ff7fae);border-radius:8px 8px 50% 50%;transform-origin:center bottom;transition:transform .7s cubic-bezier(.2,.9,.3,1);box-shadow:0 8px 18px rgba(0,0,0,0.08)}
+
+    /* letter styles */
+    .letter{width:86%;height:78%;background:linear-gradient(180deg,#fff,#fffaf2);border-radius:6px;padding:18px;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.03);opacity:0;transform:translateY(20px) scale(.98);transition:all .45s ease;position:relative;z-index:30}
+    .letter-inner{white-space:pre-wrap;font-family:Playfair Display, Quicksand;line-height:1.55;color:#4a2633;font-size:15px;opacity:0;transform:translateY(8px);transition:all .6s cubic-bezier(.2,.9,.3,1)}
+    .envelope.open .flap{transform:rotateX(180deg) translateY(8px)}
+    .envelope.open .letter{opacity:1;transform:translateY(0) scale(1)}
+    .envelope.open .letter-inner{opacity:1;transform:translateY(0)}
+
+    /* blossom heart + sparkle */
+    .heart{position:absolute;right:20px;top:8px;font-size:22px;opacity:0;transform:scale(.6);transition:all .45s ease}
+    .envelope.open .heart{opacity:1;transform:scale(1);animation:beat 1s infinite 0.5s}
+    @keyframes beat{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+    .click-hint{margin-top:12px;font-size:13px;color:#7a3750}
+
+    /* message popup */
+    .message-panel{max-width:640px;margin:20px auto 0;background:linear-gradient(180deg,#fff,#fffefb);border-radius:12px;padding:18px;border:1px solid #ffeef6;box-shadow:var(--shadow);display:none}
+    .message-panel h2{font-family:Pacifico;margin:0 0 8px;color:var(--accent)}
+    .message-panel .typed{font-family:Playfair Display;white-space:pre-wrap;line-height:1.6;font-size:16px;color:#3b2a33;min-height:6em}
+
+    /* floating hearts */
+    .floating-heart{position:fixed;left:10%;top:80%;font-size:18px;opacity:0.14;transform:translateY(0);pointer-events:none}
+
+    /* responsive */
+    @media (max-width:520px){.card{padding:16px}.envelope{width:180px;height:120px}.letter{padding:12px}.message-panel{padding:14px}}
+  </style>
+</head>
+<body>
+  <!-- STARTUP SCREEN -->
+  <main class="startup" id="startup">
+    <div class="card">
+      <div class="gif-wrap">
+        <div class="tenor-gif-embed" data-postid="17967832130725031675" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/gatos-memes-gato-meme-pixel-cat-cat-meme-cat-gif-17967832130725031675">Gatos Memes Gato Meme Sticker</a>from <a href="https://tenor.com/search/gatos+memes-stickers">Gatos Memes Stickers</a></div>
+      </div>
+      <h1>shh... it's a secret</h1>
+      <div class="prompt">Enter the secret password to open your letter</div>
+      <div class="pw-row">
+        <input id="pw" placeholder="Enter secret password" aria-label="secret password">
+        <button id="pwBtn">Open</button>
+      </div>
+      <div class="hint">(Tip: it's a loving password 💖)</div>
+    </div>
+  </main>
+
+  <!-- MAIN SCENE -->
+  <section class="scene" id="scene">
+    <div class="garden">
+      <div class="clouds">☁️ ☁️</div>
+      <div style="text-align:center;margin-bottom:8px">
+        <h1 style="margin:0;font-size:28px;color:var(--accent);font-family:Pacifico">A Little Place For You</h1>
+        <div style="font-size:14px;color:#7a3750;margin-top:6px">Click the envelope to open your message</div>
+      </div>
+
+      <div class="envelope-area">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open letter">
+          <div class="envelope-wrapper">
+            <div class="flap"></div>
+            <div class="body">
+              <div class="letter" id="letter">
+                <div class="letter-inner" id="letterInner"></div>
+                <div class="heart">💗</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="click-hint">Tap the envelope ✉️</div>
+
+        <div class="message-panel" id="messagePanel" aria-live="polite">
+          <h2>To you,</h2>
+          <div class="typed" id="messageText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://tenor.com/embed.js" async type="text/javascript"></script>
+  <script>
+    // password and flow
+    const PASSWORD = '123love123love';
+    const startup = document.getElementById('startup');
+    const scene = document.getElementById('scene');
+    const pwInput = document.getElementById('pw');
+    const pwBtn = document.getElementById('pwBtn');
+    const envelope = document.getElementById('envelope');
+    const letterInner = document.getElementById('letterInner');
+    const messagePanel = document.getElementById('messagePanel');
+    const messageText = document.getElementById('messageText');
+
+    // the heartfelt message
+    const LOVE_MESSAGE = `Hey, I just wanted to let you know how much you mean to me. Every single day, no matter what I’m doing, somehow you always cross my mind. You’ve become this quiet constant in my life that makes everything better just by being there. I love the way you talk, the way you smile, the way you make even the smallest things feel special. You’ve got this energy that I can’t explain, it just pulls me in and makes me want to be around you all the time. I don’t think you realize how much you’ve changed my days, how you’ve made them softer, brighter, and honestly, more worth living. You’re not just someone I like — you’re someone I feel deeply for. And no matter what happens, I just want you to know that I’m always here, that I care, and that I’ll always choose you.`;
+
+    function showScene(){
+      startup.style.display = 'none';
+      scene.style.display = 'flex';
+      // ensure tenor gifs are loaded (if not already)
+      if(window.TenorEmbed && typeof TenorEmbed.render === 'function'){
+        try{ TenorEmbed.render(); }catch(e){}
+      }
+      // start gentle petals
+      startPetals();
+    }
+
+    pwBtn.addEventListener('click', ()=>{
+      const val = pwInput.value || '';
+      if(val.trim() === PASSWORD){
+        showScene();
+      } else {
+        pwInput.value = '';
+        pwInput.placeholder = 'That was not the secret...';
+        pwInput.animate([
+          {transform:'translateX(0)'}, {transform:'translateX(-8px)'}, {transform:'translateX(8px)'}, {transform:'translateX(0)'}
+        ], {duration:360,iterations:1});
+      }
+    });
+    pwInput.addEventListener('keyup',(e)=>{ if(e.key === 'Enter') pwBtn.click(); });
+
+    // envelope open / show message with typing
+    let opened = false;
+    envelope.addEventListener('click', openLetter);
+    envelope.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') openLetter(); });
+
+    function openLetter(){
+      if(opened) return;
+      opened = true;
+      envelope.classList.add('open');
+
+      // put a small decorative intro inside the letter first
+      letterInner.innerHTML = `<div style="text-align:center;font-size:13px;color:#7a3750;margin-bottom:8px">for the one who makes my days brighter</div>`;
+
+      // reveal typed message in the panel after flap animation
+      setTimeout(()=>{
+        messagePanel.style.display = 'block';
+        typeWriter(LOVE_MESSAGE, messageText, 18, ()=>{
+          // after typing, add a little sparkle animation to the envelope heart
+          const heart = document.querySelector('.heart');
+          heart.style.opacity = 1;
+        });
+      },650);
+
+      // also fill letter inner with a short poetic line and fade in
+      setTimeout(()=>{
+        const small = document.createElement('div');
+        small.style.fontStyle = 'italic';
+        small.style.color = '#6b3749';
+        small.textContent = 'Open slowly — you are treasured.';
+        letterInner.appendChild(small);
+        letterInner.style.opacity = 1;
+      },420);
+    }
+
+    // simple typewriter
+    function typeWriter(text, element, speed=20, cb){
+      element.textContent = '';
+      let i=0;
+      const interval = setInterval(()=>{
+        element.textContent += text[i] || '';
+        i++;
+        if(i>=text.length){ clearInterval(interval); if(cb) cb(); }
+      }, speed);
+    }
+
+    // petals animation: spawn and animate with random paths
+    function startPetals(){
+      const count = 18;
+      for(let i=0;i<count;i++) createPetal(i);
+    }
+    function createPetal(index){
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.style.left = Math.random()*100 + 'vw';
+      petal.style.top = (-10 - Math.random()*10) + 'vh';
+      petal.style.width = (12 + Math.random()*16) + 'px';
+      petal.style.height = (8 + Math.random()*16) + 'px';
+      petal.style.borderRadius = (4 + Math.random()*8) + 'px';
+      petal.style.opacity = 0.9 - Math.random()*0.5;
+      petal.style.transform = `rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(petal);
+
+      // animate using JS for varied bezier paths
+      const duration = 6000 + Math.random()*7000;
+      const endX = (Math.random()*120 - 10); // vw
+      const endY = 110 + Math.random()*30; // vh
+      const startX = parseFloat(petal.style.left);
+      const startY = parseFloat(petal.style.top);
+      const rotateDir = Math.random()>0.5?1:-1;
+
+      let start = null;
+      function step(ts){
+        if(!start) start = ts;
+        const t = Math.min(1,(ts-start)/duration);
+        // simple ease
+        const ease = (--t)*t*t+1;
+        const curX = startX + (endX - startX)*ease;
+        const curY = startY + (endY - startY)*ease;
+        petal.style.left = curX + 'vw';
+        petal.style.top = curY + 'vh';
+        petal.style.transform = `rotate(${rotateDir*(ts/50)%360}deg)`;
+        petal.style.opacity = 1 - ease*0.9;
+        if(ease<1) requestAnimationFrame(step); else petal.remove();
+      }
+      requestAnimationFrame(step);
+
+      // respawn loop
+      setTimeout(()=>{ createPetal(index); }, 5000 + Math.random()*4000);
+    }
+
+    // gently sway envelope on hover (already CSS) and small entrance animation
+    window.addEventListener('load', ()=>{
+      const env = document.querySelector('.envelope');
+      env.animate([{transform:'translateY(20px)'},{transform:'translateY(0)'}],{duration:700,easing:'cubic-bezier(.2,.9,.3,1)'});
+      // floating hearts subtle
+      const fh = document.createElement('div'); fh.className='floating-heart'; fh.textContent='❤'; document.body.appendChild(fh);
+      fh.animate([{transform:'translateY(0)', opacity:0.12},{transform:'translateY(-120px)', opacity:0}],{duration:9000,iterations:Infinity});
+    });
+  </script>
+</body>
+</html>
